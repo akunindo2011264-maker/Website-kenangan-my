@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f0f1a">
+    <title>Code Editor - Kenangan Kita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#fff;min-height:100vh;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        .app-header{position:fixed;top:0;left:0;right:0;height:55px;background:rgba(20,20,35,0.98);backdrop-filter:blur(20px);border-bottom:1px solid #ff6bcb40;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;}
+        .app-header h1{font-size:18px;background:linear-gradient(135deg,#ff6bcb,#b78aff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:8px;}
+        .main-content{margin-top:55px;padding:16px;}
+        .editor-container{background:#1e1e2e;border-radius:24px;padding:20px;}
+        .lang-selector{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+        .lang-btn{padding:8px 16px;background:#2d1a4e;border:1px solid #ff6bcb40;border-radius:30px;color:#b78aff;cursor:pointer;font-size:13px;}
+        .lang-btn.active{background:linear-gradient(135deg,#ff6bcb,#b78aff);color:white;}
+        .code-area{width:100%;min-height:300px;padding:16px;background:#1a1a2e;border:1px solid #ff6bcb40;border-radius:16px;color:#d4b8ff;font-family:'Fira Code',monospace;font-size:14px;resize:vertical;}
+        .code-area:focus{outline:none;border-color:#ff6bcb;}
+        .action-bar{display:flex;gap:10px;margin:16px 0;}
+        .btn{padding:12px 24px;border-radius:40px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px;}
+        .btn-primary{background:linear-gradient(135deg,#ff6bcb,#b78aff);color:white;}
+        .btn-outline{background:transparent;border:1px solid #ff6bcb;color:#ffb6d9;}
+        .preview-container{position:fixed;top:0;left:0;width:100%;height:100%;background:#0f0f1a;z-index:2000;display:none;}
+        .preview-container.active{display:block;}
+        .preview-header{height:55px;background:#1e1e2e;display:flex;align-items:center;justify-content:space-between;padding:0 16px;}
+        .preview-iframe{width:100%;height:calc(100% - 55px);border:none;background:white;}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:rgba(20,20,35,0.98);border-top:1px solid #ff6bcb40;display:flex;justify-content:space-around;padding:0 6px;z-index:100;}
+        .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:30px;color:#8b8b9e;text-decoration:none;}
+        .nav-item.active{background:linear-gradient(135deg,#ff6bcb,#b78aff);color:white;}
+        .nav-item i{font-size:20px;}.nav-item span{font-size:10px;}
+        @media (min-width:768px){.main-content,.app-header,.bottom-nav{max-width:600px;margin-left:auto;margin-right:auto;}.bottom-nav{left:50%;transform:translateX(-50%);border-radius:35px 35px 0 0;}.app-header{left:50%;transform:translateX(-50%);}}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <header class="app-header">
+        <h1><i class="fas fa-code"></i> Code Editor</h1>
+        <button onclick="location.href='dashboard.html'" style="background:none;border:none;color:#b78aff;font-size:18px;"><i class="fas fa-arrow-left"></i></button>
+    </header>
+    
+    <main class="main-content">
+        <div class="editor-container">
+            <div class="lang-selector">
+                <button class="lang-btn active" data-lang="html" onclick="setLanguage('html')">HTML</button>
+                <button class="lang-btn" data-lang="css" onclick="setLanguage('css')">CSS</button>
+                <button class="lang-btn" data-lang="javascript" onclick="setLanguage('javascript')">JavaScript</button>
+                <button class="lang-btn" data-lang="python" onclick="setLanguage('python')">Python</button>
+                <button class="lang-btn" data-lang="java" onclick="setLanguage('java')">Java</button>
+                <button class="lang-btn" data-lang="cpp" onclick="setLanguage('cpp')">C++</button>
+            </div>
+            <textarea id="codeInput" class="code-area" placeholder="Tulis kode di sini..."></textarea>
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="runCode()"><i class="fas fa-play"></i> Jalankan</button>
+                <button class="btn btn-outline" onclick="clearCode()"><i class="fas fa-trash"></i> Bersihkan</button>
+                <button class="btn btn-outline" onclick="copyCode()"><i class="fas fa-copy"></i> Salin</button>
+            </div>
+        </div>
+    </main>
+    
+    <div class="preview-container" id="previewContainer">
+        <div class="preview-header">
+            <h3 style="color:#ffb6d9;"><i class="fas fa-eye"></i> Preview</h3>
+            <button onclick="closePreview()" style="background:none;border:none;color:#ef4444;font-size:20px;"><i class="fas fa-times"></i></button>
+        </div>
+        <iframe id="previewFrame" class="preview-iframe"></iframe>
+    </div>
+    
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Beranda</span></a>
+        <a href="owner-panel.html" class="nav-item"><i class="fas fa-crown"></i><span>Owner</span></a>
+        <a href="code-editor.html" class="nav-item active"><i class="fas fa-code"></i><span>Code</span></a>
+        <a href="music.html" class="nav-item"><i class="fas fa-music"></i><span>Musik</span></a>
+        <a href="profile.html" class="nav-item"><i class="fas fa-user"></i><span>Profil</span></a>
+    </nav>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[];
+        function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:150},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+1}));}
+        function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{ctx.fillStyle='#fff';ctx.shadowColor='#ff6bcb';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});requestAnimationFrame(draw);}
+        resize();draw();window.addEventListener('resize',resize);
+        
+        let currentLang='html';
+        const templates={html:'<h1>Hello World</h1>\n<p>Ini adalah HTML.</p>',css:'body {\n  background: #0f0f1a;\n  color: white;\n}',javascript:'console.log("Hello World!");',python:'print("Hello World!")',java:'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello World!");\n}\n}',cpp:'#include <iostream>\nint main() {\n  std::cout << "Hello World!";\n  return 0;\n}'};
+        
+        function setLanguage(lang){currentLang=lang;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`[data-lang="${lang}"]`).classList.add('active');document.getElementById('codeInput').value=templates[lang]||'';}
+        function runCode(){
+            const code=document.getElementById('codeInput').value;
+            if(currentLang==='html'){const frame=document.getElementById('previewFrame');frame.srcdoc=code;document.getElementById('previewContainer').classList.add('active');}
+            else{alert('Preview hanya untuk HTML. Gunakan console untuk bahasa lain.');console.log('Code:',code);}
+        }
+        function closePreview(){document.getElementById('previewContainer').classList.remove('active');}
+        function clearCode(){document.getElementById('codeInput').value='';}
+        function copyCode(){navigator.clipboard?.writeText(document.getElementById('codeInput').value);alert('Kode disalin!');}
+        setLanguage('html');
+    </script>
+</body>
+</html>

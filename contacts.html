@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kontak - Kenangan Kita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <header class="app-header">
+        <h1><i class="fas fa-address-book" style="color: #ff6bcb;"></i> Kontak</h1>
+        <button onclick="refreshContacts()" style="background: none; border: none; color: #b78aff; font-size: 20px;"><i class="fas fa-sync-alt"></i></button>
+    </header>
+    
+    <main class="main-content">
+        <input type="text" id="contactSearch" class="input-field" placeholder="Cari kontak..." style="margin-bottom: 15px;">
+        
+        <div id="contactSections"></div>
+    </main>
+    
+    <!-- CONTACT DETAIL MODAL -->
+    <div class="modal" id="contactDetailModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-user"></i> Detail Kontak</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="contactDetailContent" style="text-align: center;"></div>
+        </div>
+    </div>
+    
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Beranda</span></a>
+        <a href="chat.html" class="nav-item"><i class="fas fa-comments"></i><span>Chat</span></a>
+        <a href="contacts.html" class="nav-item active"><i class="fas fa-address-book"></i><span>Kontak</span></a>
+        <a href="games.html" class="nav-item"><i class="fas fa-gamepad"></i><span>Games</span></a>
+        <a href="profile.html" class="nav-item"><i class="fas fa-user"></i><span>Profil</span></a>
+    </nav>
+    
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // STARFIELD (same as dashboard)
+        const canvas = document.getElementById('starfield'), ctx = canvas.getContext('2d');
+        let w, h, stars = [], shooting = [];
+        function resize() { w = window.innerWidth; h = window.innerHeight; canvas.width = w; canvas.height = h; stars = Array.from({length: 200}, () => ({ x: Math.random()*w, y: Math.random()*h, s: Math.random()*2.5+1, b: Math.random()*0.5+0.4, sp: Math.random()*0.02+0.01, ph: Math.random()*Math.PI*2 })); }
+        function draw() { ctx.clearRect(0,0,w,h); stars.forEach(s=>{ const t = Math.sin(Date.now()*s.sp+s.ph)*0.3+0.7; ctx.fillStyle=`rgba(255,255,255,${s.b*t})`; ctx.shadowColor='#ff6bcb'; ctx.shadowBlur=t*12; ctx.beginPath(); ctx.arc(s.x,s.y,s.s,0,Math.PI*2); ctx.fill(); }); if(Math.random()<0.015){ shooting.push({x:Math.random()*w,y:Math.random()*h*0.3,l:80+Math.random()*120,sp:9+Math.random()*12,a:35+Math.random()*20,o:1}); } ctx.shadowBlur=20; ctx.shadowColor='#fff'; shooting=shooting.filter(s=>{ s.x+=Math.cos(s.a*Math.PI/180)*s.sp; s.y+=Math.sin(s.a*Math.PI/180)*s.sp; s.o-=0.006; if(s.o<=0||s.x>w+100||s.y>h+100) return false; const g=ctx.createLinearGradient(s.x,s.y,s.x-Math.cos(s.a*Math.PI/180)*s.l,s.y-Math.sin(s.a*Math.PI/180)*s.l); g.addColorStop(0,`rgba(255,255,255,${s.o})`); g.addColorStop(1,'rgba(255,107,203,0)'); ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(s.x-Math.cos(s.a*Math.PI/180)*s.l,s.y-Math.sin(s.a*Math.PI/180)*s.l); ctx.lineWidth=2.5; ctx.strokeStyle=g; ctx.stroke(); return true; }); ctx.shadowBlur=0; requestAnimationFrame(draw); }
+        resize(); draw(); window.addEventListener('resize', resize);
+        
+        const user = Auth.currentUser;
+        if (!user) { location.href = 'index.html'; }
+        
+        const CONFIG_ROLES = {
+            owner: { name: 'Owner', color: '#FFD700' },
+            premium: { name: 'Premium', color: '#b78aff' },
+            cintasejati: { name: 'Cinta Sejati', color: '#ff6bcb' },
+            pengguna: { name: 'Pengguna', color: '#7c9eff' }
+        };
+        
+        function loadContacts() {
+            const users = DB.getAllUsers().filter(u => u.id !== user.id);
+            const online = users.filter(u => u.status === 'online');
+            const offline = users.filter(u => u.status !== 'online');
+            
+            const container = document.getElementById('contactSections');
+            container.innerHTML = `
+                ${online.length > 0 ? `
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                            <i class="fas fa-circle" style="color: #22c55e; font-size: 10px;"></i>
+                            <span style="color: #22c55e; font-weight: 600;">Online — ${online.length}</span>
+                        </div>
+                        ${online.map(u => renderContactItem(u)).join('')}
+                    </div>
+                ` : ''}
+                
+                ${offline.length > 0 ? `
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin: 20px 0 12px;">
+                            <i class="fas fa-circle" style="color: #8b8b9e; font-size: 10px;"></i>
+                            <span style="color: #8b8b9e; font-weight: 600;">Offline — ${offline.length}</span>
+                        </div>
+                        ${offline.map(u => renderContactItem(u)).join('')}
+                    </div>
+                ` : ''}
+            `;
+        }
+        
+        function renderContactItem(u) {
+            const role = CONFIG_ROLES[u.role] || { name: 'Member', color: '#8b8b9e' };
+            return `
+                <div class="chat-item" onclick="showContactDetail('${u.id}')">
+                    <img src="${u.avatar || 'https://via.placeholder.com/55'}" class="chat-avatar">
+                    <div class="chat-info">
+                        <div class="chat-name">${u.fullName} <span style="color: ${role.color}; font-size: 11px; margin-left: 6px;">${role.name}</span></div>
+                        <div class="chat-last">${u.bio || 'Hai! Saya menggunakan Kenangan Kita'}</div>
+                    </div>
+                    <div style="color: #8b8b9e; font-size: 11px;">@${u.username}</div>
+                </div>
+            `;
+        }
+        
+        function showContactDetail(userId) {
+            const u = DB.findUserById(userId);
+            if (!u) return;
+            
+            const role = CONFIG_ROLES[u.role] || { name: 'Member', color: '#8b8b9e' };
+            const memories = DB.getUserMemories(userId);
+            const collection = DB.getUserCollection(userId);
+            
+            const content = document.getElementById('contactDetailContent');
+            content.innerHTML = `
+                <img src="${u.avatar || 'https://via.placeholder.com/100'}" style="width: 90px; height: 90px; border-radius: 50%; border: 3px solid ${role.color}; margin-bottom: 15px;">
+                <h2 style="color: #ffb6d9; margin-bottom: 5px;">${u.fullName}</h2>
+                <p style="color: #8b8b9e; margin-bottom: 10px;">@${u.username}</p>
+                <span style="background: ${role.color}20; color: ${role.color}; padding: 5px 15px; border-radius: 30px; font-size: 13px; font-weight: 600;">${role.name}</span>
+                <p style="margin: 15px 0; color: #d4b8ff;">${u.bio || 'Belum ada bio'}</p>
+                
+                <div style="display: flex; justify-content: space-around; margin: 20px 0; padding: 15px; background: #2d1a4e; border-radius: 20px;">
+                    <div><h3 style="color: #ffb6d9;">${memories.length}</h3><p style="color: #8b8b9e; font-size: 12px;">Kenangan</p></div>
+                    <div><h3 style="color: #ffb6d9;">${u.level || 1}</h3><p style="color: #8b8b9e; font-size: 12px;">Level</p></div>
+                    <div><h3 style="color: #ffb6d9;">${Object.keys(collection).length}</h3><p style="color: #8b8b9e; font-size: 12px;">Koleksi</p></div>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary w-full" onclick="startChat('${u.id}')"><i class="fas fa-comment"></i> Kirim Pesan</button>
+                </div>
+                
+                ${Object.keys(collection).length > 0 ? `
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #ffb6d9; margin-bottom: 10px;">📦 Koleksi Dipamerkan</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                            ${Object.entries(collection).slice(0, 6).map(([itemId, qty]) => {
+                                const item = DB.dataCache.gachaItems.find(i => i.id === itemId);
+                                return item ? `<span style="font-size: 28px;" title="${item.name} (${qty}x)">${item.emoji}</span>` : '';
+                            }).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('contactDetailModal').classList.add('active');
+        }
+        
+        function startChat(partnerId) {
+            let chat = DB.dataCache.chats.find(c => c.participants.includes(user.id) && c.participants.includes(partnerId));
+            if (!chat) {
+                chat = { id: 'chat_' + Date.now(), participants: [user.id, partnerId], messages: [], lastUpdate: new Date().toISOString() };
+                DB.dataCache.chats.push(chat);
+                DB.syncToStorage();
+            }
+            closeModal();
+            location.href = `chat.html?chat=${chat.id}`;
+        }
+        
+        function closeModal() {
+            document.getElementById('contactDetailModal').classList.remove('active');
+        }
+        
+        function refreshContacts() {
+            loadContacts();
+        }
+        
+        document.getElementById('contactSearch').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll('.chat-item').forEach(el => {
+                const name = el.querySelector('.chat-name')?.textContent.toLowerCase() || '';
+                el.style.display = name.includes(q) ? 'flex' : 'none';
+            });
+        });
+        
+        loadContacts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Musik - Kenangan Kita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#fff;min-height:100vh;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        .app-header{position:fixed;top:0;left:0;right:0;height:55px;background:rgba(20,20,35,0.98);border-bottom:1px solid #ff6bcb40;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;}
+        .app-header h1{font-size:18px;background:linear-gradient(135deg,#ffb6d9,#ff8ac4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .menu-container{position:relative;}
+        .menu-btn{background:none;border:none;color:#ffb6d9;font-size:22px;cursor:pointer;}
+        .menu-dropdown{position:absolute;top:50px;right:0;background:#1e1e2e;border:2px solid #ff6bcb;border-radius:20px;padding:12px 8px;min-width:180px;z-index:200;display:none;}
+        .menu-dropdown.active{display:block;}
+        .menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#d4b8ff;text-decoration:none;border-radius:14px;}
+        .menu-item i{width:20px;color:#ff6bcb;}
+        .main-content{margin-top:55px;padding:16px;}
+        .search-box{display:flex;gap:8px;margin-bottom:20px;}
+        .search-box input{flex:1;padding:14px;background:#1a1a2e;border:1px solid #ff6bcb40;border-radius:40px;color:white;}
+        .player-card{background:linear-gradient(135deg,#1e1e2e,#2d1a4e);border-radius:24px;padding:24px;margin-bottom:20px;}
+        .cover{width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;margin-bottom:20px;}
+        .cover img{width:100%;height:100%;object-fit:cover;}
+        .song-title{font-size:18px;font-weight:700;color:#ffb6d9;}.song-artist{color:#b78aff;}
+        .progress-bar{height:6px;background:#1a1a2e;border-radius:10px;margin:15px 0;}
+        .progress-fill{height:100%;background:linear-gradient(90deg,#ff6bcb,#b78aff);border-radius:10px;width:0;}
+        .controls{display:flex;justify-content:center;gap:20px;}
+        .ctrl-btn{width:48px;height:48px;border-radius:50%;background:#2d1a4e;border:1px solid #ff6bcb40;color:#ffb6d9;font-size:20px;cursor:pointer;}
+        .ctrl-btn.play{width:60px;height:60px;background:linear-gradient(135deg,#ff6bcb,#b78aff);}
+        .playlist-item{display:flex;align-items:center;gap:12px;padding:12px;background:#1e1e2e;border-radius:16px;margin-bottom:8px;cursor:pointer;}
+        .playlist-item img{width:45px;height:45px;border-radius:12px;}
+        .playlist-info{flex:1;}.playlist-title{color:#ffb6d9;}.playlist-artist{color:#8b8b9e;font-size:12px;}
+        .notification{position:fixed;top:65px;left:16px;right:16px;padding:14px;background:#22c55e;border-radius:50px;color:white;text-align:center;transform:translateY(-150%);transition:0.35s;z-index:9999;}
+        .notification.show{transform:translateY(0);}
+        @media (min-width:768px){.main-content,.app-header{max-width:500px;margin-left:auto;margin-right:auto;}.app-header{left:50%;transform:translateX(-50%);}}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <header class="app-header">
+        <h1><i class="fas fa-music"></i> Musik</h1>
+        <div class="menu-container">
+            <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+            <div class="menu-dropdown" id="menuDropdown">
+                <a href="dashboard.html" class="menu-item"><i class="fas fa-home"></i> Beranda</a>
+                <a href="chat.html" class="menu-item"><i class="fas fa-comments"></i> Chat</a>
+                <a href="memories.html" class="menu-item"><i class="fas fa-memory"></i> Kenangan</a>
+                <a href="stories.html" class="menu-item"><i class="fas fa-circle"></i> Status</a>
+                <a href="games.html" class="menu-item"><i class="fas fa-gamepad"></i> Games</a>
+                <a href="music.html" class="menu-item"><i class="fas fa-music"></i> Musik</a>
+                <a href="code-editor.html" class="menu-item"><i class="fas fa-code"></i> Code</a>
+                <a href="ai-chat.html" class="menu-item"><i class="fas fa-robot"></i> AI Chat</a>
+                <a href="topup.html" class="menu-item"><i class="fas fa-coins"></i> Top Up</a>
+                <a href="profile.html" class="menu-item"><i class="fas fa-user"></i> Profil</a>
+                <div style="height:1px;background:#ff6bcb40;margin:8px 0;"></div>
+                <a href="owner-panel.html" class="menu-item owner" id="ownerMenu" style="display:none;"><i class="fas fa-crown"></i> Owner Panel</a>
+                <a href="#" class="menu-item" onclick="logout()" style="color:#ef4444;"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="search-box"><input type="text" id="searchInput" placeholder="Cari lagu..."><button class="ctrl-btn" onclick="searchMusic()"><i class="fas fa-search"></i></button></div>
+        <div class="player-card" id="playerCard" style="display:none;">
+            <div class="cover"><img id="coverImg" src="https://via.placeholder.com/300"></div>
+            <div class="song-info"><div class="song-title" id="songTitle">-</div><div class="song-artist" id="songArtist">-</div></div>
+            <div class="progress-bar" onclick="seek(event)"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="controls">
+                <button class="ctrl-btn" onclick="prevSong()"><i class="fas fa-backward"></i></button>
+                <button class="ctrl-btn play" id="playBtn" onclick="togglePlay()"><i class="fas fa-play"></i></button>
+                <button class="ctrl-btn" onclick="nextSong()"><i class="fas fa-forward"></i></button>
+            </div>
+        </div>
+        <h3 style="color:#ffb6d9;margin-bottom:12px;">Hasil Pencarian</h3>
+        <div id="searchResults"></div>
+        <h3 style="color:#ffb6d9;margin:20px 0 12px;">Musik Tersimpan</h3>
+        <div id="savedMusic"></div>
+    </main>
+    
+    <audio id="audioPlayer"></audio>
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[];function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:150},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+1}));}function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{ctx.fillStyle='#fff';ctx.shadowColor='#ff6bcb';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});requestAnimationFrame(draw);}resize();draw();window.addEventListener('resize',resize);
+        
+        const DB=JSON.parse(localStorage.getItem('kenangan_db'))||{music:[],savedMusic:{}};
+        const user=JSON.parse(localStorage.getItem('kenangan_user'));if(!user)location.href='index.html';
+        if(user.role==='owner')document.getElementById('ownerMenu').style.display='flex';
+        function saveDB(){localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        function showNotification(m){
+            const existing=document.getElementById('notification');if(existing)existing.remove();
+            const n=document.createElement('div');n.id='notification';n.className='notification success';n.textContent=m;
+            document.body.appendChild(n);setTimeout(()=>n.classList.add('show'),10);
+            setTimeout(()=>{n.classList.remove('show');setTimeout(()=>n.remove(),300);},3000);
+        }
+        function toggleMenu(){document.getElementById('menuDropdown').classList.toggle('active');}document.addEventListener('click',(e)=>{if(!e.target.closest('.menu-container'))document.getElementById('menuDropdown').classList.remove('active');});
+        function logout(){localStorage.removeItem('kenangan_user');location.href='index.html';}
+        
+        const audio=document.getElementById('audioPlayer');let playlist=[],currentIndex=0,isPlaying=false;
+        const demoMusic=[{title:'O tuan',artist:'Kia Nakal',url:'https://files.catbox.moe/pa3ke8.mp3',cover:'https://picsum.photos/300?random=1'},{title:'About You',artist:'Kia lucu',url:'https://files.catbox.moe/rwdrby.mp3',cover:'https://picsum.photos/300?random=2'},{title:'Sempurna',artist:'Andra & Backbone',url:'https://files.catbox.moe/vdjm3u.mp3',cover:'https://picsum.photos/300?random=3'}];
+        
+        function searchMusic(){const q=document.getElementById('searchInput').value.toLowerCase();const results=demoMusic.filter(s=>s.title.toLowerCase().includes(q)||s.artist.toLowerCase().includes(q));renderResults(results);}
+        function renderResults(results){const c=document.getElementById('searchResults');c.innerHTML=results.map((s,i)=>`<div class="playlist-item" onclick="playSong(${i},true)"><img src="${s.cover}"><div class="playlist-info"><div class="playlist-title">${s.title}</div><div class="playlist-artist">${s.artist}</div></div><span onclick="event.stopPropagation();saveSong(${i})"><i class="fas fa-plus-circle"></i></span></div>`).join('');if(results.length)playlist=results;}
+        function playSong(i,fromSearch){if(fromSearch)currentIndex=i;const s=playlist[currentIndex];audio.src=s.url;document.getElementById('coverImg').src=s.cover;document.getElementById('songTitle').textContent=s.title;document.getElementById('songArtist').textContent=s.artist;document.getElementById('playerCard').style.display='block';audio.play();isPlaying=true;updatePlayBtn();}
+        function togglePlay(){isPlaying?audio.pause():audio.play();isPlaying=!isPlaying;updatePlayBtn();}
+        function updatePlayBtn(){document.getElementById('playBtn').innerHTML=isPlaying?'<i class="fas fa-pause"></i>':'<i class="fas fa-play"></i>';}
+        function nextSong(){currentIndex=(currentIndex+1)%playlist.length;playSong(currentIndex,false);}
+        function prevSong(){currentIndex=(currentIndex-1+playlist.length)%playlist.length;playSong(currentIndex,false);}
+        audio.addEventListener('timeupdate',()=>{const p=(audio.currentTime/audio.duration)*100;document.getElementById('progressFill').style.width=p+'%';});
+        audio.addEventListener('ended',nextSong);
+        function seek(e){const rect=e.target.getBoundingClientRect();audio.currentTime=((e.clientX-rect.left)/rect.width)*audio.duration;}
+        
+        function saveSong(i){const s=playlist[i];if(!DB.savedMusic[user.id])DB.savedMusic[user.id]=[];if(!DB.savedMusic[user.id].find(x=>x.url===s.url)){DB.savedMusic[user.id].push(s);saveDB();showNotification('Musik disimpan!');loadSavedMusic();}}
+        function loadSavedMusic(){const saved=DB.savedMusic[user.id]||[];const c=document.getElementById('savedMusic');c.innerHTML=saved.map((s,i)=>`<div class="playlist-item" onclick="playSaved(${i})"><img src="${s.cover}"><div class="playlist-info"><div class="playlist-title">${s.title}</div><div class="playlist-artist">${s.artist}</div></div></div>`).join('');}
+        function playSaved(i){playlist=DB.savedMusic[user.id];currentIndex=i;playSong(i,false);}
+        
+        searchMusic();loadSavedMusic();
+    </script>
+</body>
+</html>

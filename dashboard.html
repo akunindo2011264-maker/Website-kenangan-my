@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0f1a">
+    <title>Kenangan Kita - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#fff;min-height:100vh;max-width:100vw;overflow-x:hidden;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        #sparkles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;}
+        .sparkle{position:absolute;color:#fff;text-shadow:0 0 15px #ff6bcb,0 0 30px #b78aff;animation:twinkle 3s infinite;font-size:14px;opacity:0.7;}
+        @keyframes twinkle{0%,100%{opacity:0.3;transform:scale(0.6);}50%{opacity:1;transform:scale(1.2);}}
+        .app-header{position:fixed;top:0;left:0;right:0;height:55px;background:rgba(20,20,35,0.98);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,107,203,0.3);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;}
+        .app-header h1{font-size:18px;background:linear-gradient(135deg,#ffb6d9,#ff8ac4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:6px;}
+        .header-right{display:flex;align-items:center;gap:12px;}
+        .header-badge{display:flex;align-items:center;gap:5px;padding:5px 10px;background:#2d1a4e;border-radius:30px;border:1px solid rgba(255,107,203,0.4);}
+        .header-badge i{color:#FFD700;font-size:11px;}
+        .header-badge span{color:#ffb6d9;font-weight:600;font-size:11px;}
+        .menu-container{position:relative;}
+        .menu-btn{background:none;border:none;color:#ffb6d9;font-size:22px;cursor:pointer;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
+        .menu-dropdown{position:absolute;top:50px;right:0;background:#1e1e2e;border:2px solid #ff6bcb;border-radius:20px;padding:12px 8px;min-width:180px;z-index:200;display:none;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+        .menu-dropdown.active{display:block;}
+        .menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#d4b8ff;text-decoration:none;border-radius:14px;font-size:14px;}
+        .menu-item i{width:20px;color:#ff6bcb;}
+        .menu-divider{height:1px;background:rgba(255,107,203,0.3);margin:8px 0;}
+        .main-content{margin-top:55px;padding:16px;min-height:calc(100vh - 55px);}
+        .welcome-banner{background:linear-gradient(135deg,rgba(255,107,203,0.12),rgba(183,138,255,0.12));border-radius:28px;padding:28px 18px;margin-bottom:18px;border:1px solid rgba(255,107,203,0.25);text-align:center;}
+        .welcome-banner i{font-size:42px;color:#ff6bcb;margin-bottom:12px;animation:heartbeat 1.5s infinite;}
+        @keyframes heartbeat{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+        .welcome-banner h1{font-size:22px;margin-bottom:6px;background:linear-gradient(135deg,#ffb6d9,#ff8ac4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .welcome-banner p{color:#b78aff;font-size:14px;}
+        .quote-card{padding:14px;background:rgba(255,107,203,0.06);border-radius:18px;margin-top:16px;}
+        .quote-card i{color:#ff6bcb;opacity:0.4;font-size:12px;}
+        .quote-card p{color:#d4b8ff;font-style:italic;margin:6px 0;font-size:14px;}
+        .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+        .stat-card{background:#1e1e2e;border:1px solid rgba(255,107,203,0.2);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;}
+        .stat-icon{width:42px;height:42px;background:rgba(255,107,203,0.12);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#ff6bcb;font-size:20px;}
+        .stat-info h3{font-size:20px;color:#ffb6d9;}
+        .stat-info p{color:#8b8b9e;font-size:11px;}
+        .card{background:#1e1e2e;border:1.5px solid rgba(255,107,203,0.2);border-radius:22px;padding:18px;margin-bottom:18px;}
+        .card-title{color:#ffb6d9;font-size:16px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+        .popup-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;}
+        .popup-card{background:#1e1e2e;border:2px solid #ff6bcb;border-radius:32px;padding:32px 24px;max-width:350px;width:100%;text-align:center;animation:zoomIn 0.3s ease;}
+        @keyframes zoomIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
+        .popup-avatar{width:100px;height:100px;border-radius:50%;border:4px solid #ff6bcb;margin-bottom:20px;object-fit:cover;}
+        .popup-title{font-size:24px;color:#ffb6d9;margin-bottom:8px;}
+        .popup-text{color:#d4b8ff;margin-bottom:24px;}
+        .popup-btn{background:linear-gradient(135deg,#ff6bcb,#b78aff);border:none;padding:14px 32px;border-radius:40px;color:white;font-weight:600;cursor:pointer;}
+        .notification{position:fixed;top:65px;left:16px;right:16px;padding:14px 18px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50px;color:white;font-weight:600;text-align:center;transform:translateY(-150%);transition:0.35s;z-index:9999;max-width:400px;margin:0 auto;}
+        .notification.show{transform:translateY(0);}
+        .notification.error{background:linear-gradient(135deg,#ef4444,#dc2626);}
+        @media (min-width:768px){.main-content,.app-header{max-width:480px;margin-left:auto;margin-right:auto;}.app-header{left:50%;transform:translateX(-50%);}}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <div id="sparkles"></div>
+    
+    <header class="app-header">
+        <h1><i class="fas fa-heart" style="color:#ff6bcb;"></i> Kenangan</h1>
+        <div class="header-right">
+            <div class="header-badge"><i class="fas fa-coins"></i> <span id="headerBalance">0</span></div>
+            <div class="header-badge"><i class="fas fa-star"></i> <span id="headerLevel">1</span></div>
+            <div class="menu-container">
+                <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+                <div class="menu-dropdown" id="menuDropdown">
+                    <a href="dashboard.html" class="menu-item"><i class="fas fa-home"></i> Beranda</a>
+                    <a href="chat.html" class="menu-item"><i class="fas fa-comments"></i> Chat</a>
+                    <a href="memories.html" class="menu-item"><i class="fas fa-memory"></i> Kenangan</a>
+                    <a href="stories.html" class="menu-item"><i class="fas fa-circle"></i> Status</a>
+                    <a href="games.html" class="menu-item"><i class="fas fa-gamepad"></i> Games</a>
+                    <a href="music.html" class="menu-item"><i class="fas fa-music"></i> Musik</a>
+                    <a href="code-editor.html" class="menu-item"><i class="fas fa-code"></i> Code</a>
+                    <a href="ai-chat.html" class="menu-item"><i class="fas fa-robot"></i> AI Chat</a>
+                    <a href="topup.html" class="menu-item"><i class="fas fa-coins"></i> Top Up</a>
+                    <a href="profile.html" class="menu-item"><i class="fas fa-user"></i> Profil</a>
+                    <div class="menu-divider"></div>
+                    <a href="owner-panel.html" class="menu-item owner" id="ownerMenu" style="display:none;"><i class="fas fa-crown"></i> Owner Panel</a>
+                    <a href="#" class="menu-item" onclick="logout()" style="color:#ef4444;"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="welcome-banner">
+            <i class="fas fa-heart"></i>
+            <h1>Hallo <span id="greetingName">User</span>! 🤍</h1>
+            <p id="greetingTime">Selamat Pagi</p>
+            <div class="quote-card">
+                <i class="fas fa-quote-left"></i>
+                <p id="dailyQuote">"Cinta sejati tidak datang kepadamu, ia tumbuh di dalam dirimu."</p>
+                <i class="fas fa-quote-right"></i>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-alt"></i></div><div class="stat-info"><h3 id="daysTogether">0</h3><p>Hari Bersama</p></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-memory"></i></div><div class="stat-info"><h3 id="memoriesCount">0</h3><p>Kenangan</p></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="onlineCount">0</h3><p>Online</p></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-box"></i></div><div class="stat-info"><h3 id="collectionCount">0</h3><p>Koleksi</p></div></div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-heart"></i> Pesan Manis Hari Ini</div>
+            <div style="padding:12px;background:rgba(255,107,203,0.05);border-radius:16px;border-left:3px solid #ff6bcb;margin-bottom:8px;"><p style="color:#ffb6d9;font-style:italic;font-size:13px;">"Setiap detik bersamamu adalah kenangan yang tak ingin kulupakan."</p><span style="color:#b78aff;font-size:11px;">— Untukmu 🤍</span></div>
+        </div>
+    </main>
+    
+    <div id="welcomePopup" class="popup-overlay"><div class="popup-card"><img id="popupAvatar" src="https://via.placeholder.com/100" class="popup-avatar"><h2 class="popup-title" id="popupTitle">Selamat Datang!</h2><p class="popup-text" id="popupMessage">Semoga harimu menyenangkan!</p><button class="popup-btn" onclick="closePopup()">Mulai</button></div></div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[],shooting=[];
+        function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:250},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2.5+1,b:Math.random()*0.5+0.4,sp:Math.random()*0.02+0.01,ph:Math.random()*Math.PI*2}));}
+        function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{const t=Math.sin(Date.now()*s.sp+s.ph)*0.3+0.7;ctx.fillStyle=`rgba(255,255,255,${s.b*t})`;ctx.shadowColor='#ff6bcb';ctx.shadowBlur=t*12;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});if(Math.random()<0.02){shooting.push({x:Math.random()*w,y:Math.random()*h*0.3,l:80+Math.random()*120,sp:9+Math.random()*12,a:35+Math.random()*20,o:1});}ctx.shadowBlur=20;ctx.shadowColor='#fff';shooting=shooting.filter(s=>{s.x+=Math.cos(s.a*Math.PI/180)*s.sp;s.y+=Math.sin(s.a*Math.PI/180)*s.sp;s.o-=0.006;if(s.o<=0||s.x>w+100||s.y>h+100)return false;const g=ctx.createLinearGradient(s.x,s.y,s.x-Math.cos(s.a*Math.PI/180)*s.l,s.y-Math.sin(s.a*Math.PI/180)*s.l);g.addColorStop(0,`rgba(255,255,255,${s.o})`);g.addColorStop(1,'rgba(255,107,203,0)');ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-Math.cos(s.a*Math.PI/180)*s.l,s.y-Math.sin(s.a*Math.PI/180)*s.l);ctx.lineWidth=2.5;ctx.strokeStyle=g;ctx.stroke();return true;});ctx.shadowBlur=0;requestAnimationFrame(draw);}
+        resize();draw();window.addEventListener('resize',resize);
+        const sparkles=document.getElementById('sparkles'),sym=['✦','✧','⋆','✨','⭐'];
+        for(let i=0;i<40;i++){const s=document.createElement('div');s.className='sparkle';s.innerHTML=sym[Math.floor(Math.random()*sym.length)];s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*5+'s';sparkles.appendChild(s);}
+        
+        const DB=JSON.parse(localStorage.getItem('kenangan_db'))||{users:[],memories:[],collections:{},settings:{popupMessage:'Semoga harimu menyenangkan!'}};
+        const user=JSON.parse(localStorage.getItem('kenangan_user'))||JSON.parse(sessionStorage.getItem('kenangan_user'));
+        if(!user){location.href='index.html';}
+        if(user.role==='owner'){document.getElementById('ownerMenu').style.display='flex';}
+        function saveDB(){localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        
+        function toggleMenu(){document.getElementById('menuDropdown').classList.toggle('active');}document.addEventListener('click',(e)=>{if(!e.target.closest('.menu-container'))document.getElementById('menuDropdown').classList.remove('active');});
+        function showNotification(m,t){
+            const existing=document.getElementById('notification');if(existing)existing.remove();
+            const n=document.createElement('div');n.id='notification';n.className='notification '+(t||'success');n.textContent=m;
+            document.body.appendChild(n);setTimeout(()=>n.classList.add('show'),10);
+            setTimeout(()=>{n.classList.remove('show');setTimeout(()=>n.remove(),300);},3000);
+        }
+        function formatCurrency(n){return'Rp '+(n||0).toLocaleString('id-ID');}
+        function formatNumber(n){return(n||0).toLocaleString('id-ID');}
+        function logout(){localStorage.removeItem('kenangan_user');sessionStorage.removeItem('kenangan_user');location.href='index.html';}
+        function closePopup(){document.getElementById('welcomePopup').style.display='none';}
+        
+        function updateUI(){
+            document.getElementById('greetingName').textContent=user.fullName||user.username;
+            document.getElementById('headerBalance').textContent=formatCurrency(user.balance||0);
+            document.getElementById('headerLevel').textContent=user.level||1;
+            const hour=new Date().getHours();document.getElementById('greetingTime').textContent=hour<12?'Selamat Pagi':hour<15?'Selamat Siang':hour<18?'Selamat Sore':'Selamat Malam';
+            const quotes=['"Cinta sejati tidak datang kepadamu, ia tumbuh di dalam dirimu."','"Kamu adalah puisi yang Tuhan tulis khusus untukku."','"Dalam setiap detak jantungku, ada namamu."'];document.getElementById('dailyQuote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
+            const start=new Date(user.createdAt||Date.now());document.getElementById('daysTogether').textContent=formatNumber(Math.ceil((Date.now()-start)/86400000));
+            const memories=DB.memories?.filter(m=>m.userId===user.id)||[];document.getElementById('memoriesCount').textContent=formatNumber(memories.length);
+            const online=DB.users?.filter(u=>u.status==='online').length||0;document.getElementById('onlineCount').textContent=formatNumber(online);
+            const collection=DB.collections?.[user.id]||{};document.getElementById('collectionCount').textContent=formatNumber(Object.keys(collection).length);
+            
+            document.getElementById('popupAvatar').src=user.avatar||'https://via.placeholder.com/100';
+            document.getElementById('popupTitle').textContent=`Selamat Datang, ${user.fullName}!`;
+            document.getElementById('popupMessage').textContent=DB.settings?.popupMessage||'Semoga harimu menyenangkan! 🤍';
+            if(!sessionStorage.getItem('popupShown')){document.getElementById('welcomePopup').style.display='flex';sessionStorage.setItem('popupShown','true');}else{document.getElementById('welcomePopup').style.display='none';}
+        }
+        
+        updateUI();
+        setTimeout(()=>{showNotification(`Selamat datang kembali, ${user.fullName}! 🤍`,'success');},500);
+    </script>
+</body>
+</html>

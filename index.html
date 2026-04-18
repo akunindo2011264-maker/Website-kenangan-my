@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kenangan Kita - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 50%,#16213e 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        .login-card{background:rgba(30,30,46,0.95);backdrop-filter:blur(20px);border-radius:32px;padding:36px 24px;width:100%;max-width:380px;border:1px solid rgba(255,107,203,0.3);box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+        .logo{text-align:center;margin-bottom:28px;}
+        .logo i{font-size:48px;color:#ff6bcb;margin-bottom:12px;}
+        .logo h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#ffb6d9,#ff8ac4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .logo p{color:#b8b8cc;font-size:14px;}
+        .input-group{margin-bottom:18px;}
+        .input-group label{display:block;margin-bottom:6px;color:#d4b8ff;font-size:13px;}
+        .input-group input{width:100%;padding:14px 16px;background:rgba(20,20,35,0.9);border:2px solid rgba(255,107,203,0.3);border-radius:16px;color:white;font-size:15px;}
+        .input-group input:focus{outline:none;border-color:#ff6bcb;}
+        .checkbox-row{display:flex;align-items:center;justify-content:space-between;margin:16px 0 24px;}
+        .checkbox{display:flex;align-items:center;gap:8px;color:#c9a0ff;font-size:13px;}
+        .btn{width:100%;padding:16px;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:8px;}
+        .btn-primary{background:linear-gradient(135deg,#ff6bcb,#b78aff);color:white;}
+        .btn-outline{background:transparent;border:2px solid #ff6bcb;color:#ffb6d9;margin-top:12px;}
+        .divider{display:flex;align-items:center;margin:24px 0;color:#8b8b9e;font-size:13px;}
+        .divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ff6bcb,transparent);}
+        .divider span{padding:0 16px;}
+        .demo-box{margin-top:24px;padding:16px;background:rgba(255,107,203,0.06);border-radius:16px;border-left:4px solid #ff6bcb;}
+        .demo-box p{color:#d4b8ff;font-size:12px;margin-bottom:6px;}
+        .demo-box strong{color:#fff;}
+        .notification{position:fixed;top:20px;left:16px;right:16px;padding:14px 18px;background:linear-gradient(135deg,#ff6bcb,#b78aff);border-radius:50px;color:white;font-weight:600;text-align:center;transform:translateY(-150%);transition:0.35s;z-index:9999;max-width:400px;margin:0 auto;}
+        .notification.show{transform:translateY(0);}
+        .notification.error{background:linear-gradient(135deg,#ef4444,#dc2626);}
+        .notification.success{background:linear-gradient(135deg,#22c55e,#16a34a);}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <div class="login-card">
+        <div class="logo"><i class="fas fa-heart"></i><h1>Kenangan Kita</h1><p>Simpan setiap momen berharga</p></div>
+        <form id="loginForm">
+            <div class="input-group"><label><i class="fas fa-user"></i> Username</label><input type="text" id="loginUsername" placeholder="Username" required></div>
+            <div class="input-group"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="loginPassword" placeholder="Password" required></div>
+            <div class="checkbox-row"><label class="checkbox"><input type="checkbox" id="rememberMe"> Ingat saya</label><a href="#" onclick="showForgotModal()" style="color:#b78aff;text-decoration:none;font-size:13px;">Lupa password?</a></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+        </form>
+        <div class="divider"><span>atau</span></div>
+        <button class="btn btn-outline" onclick="showRegisterModal()"><i class="fas fa-user-plus"></i> Buat Akun Baru</button>
+        <div class="demo-box">
+            <p><i class="fas fa-crown" style="color:#FFD700;"></i> <strong>Alzar / alzar2011299</strong> (Owner)</p>
+            <p><i class="fas fa-crown" style="color:#FFD700;"></i> <strong>kia / kia2010264</strong> (Owner)</p>
+            <p><i class="fas fa-gem" style="color:#b78aff;"></i> <strong>userpremium / userpremium1</strong> (Premium)</p>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[];function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:150},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+1}));}function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{ctx.fillStyle='#fff';ctx.shadowColor='#ff6bcb';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});requestAnimationFrame(draw);}resize();draw();window.addEventListener('resize',resize);
+        
+        function showNotification(m,t){const n=document.getElementById('notification');n.textContent=m;n.className='notification '+(t||'info');n.classList.add('show');setTimeout(()=>n.classList.remove('show'),3000);}
+        
+        let DB=localStorage.getItem('kenangan_db');if(DB){DB=JSON.parse(DB);}else{DB={users:[{id:'usr_alzar',username:'Alzar',password:'alzar2011299',fullName:'Alzar Putra',avatar:null,role:'owner',level:99,xp:50000,balance:999999,status:'offline',bio:'Pemilik Kenangan Kita 🤍',createdAt:new Date().toISOString()},{id:'usr_kia',username:'kia',password:'kia2010264',fullName:'Kia Cantik',avatar:null,role:'owner',level:50,xp:15000,balance:500000,status:'offline',bio:'Owner Kenangan Kita 💕',createdAt:new Date().toISOString()},{id:'usr_premium',username:'userpremium',password:'userpremium1',fullName:'User Premium',role:'premium',level:25,xp:3200,balance:100000,status:'offline',createdAt:new Date().toISOString()},{id:'usr_biasa',username:'userbiasa',password:'userbiasa1',fullName:'User Biasa',role:'pengguna',level:5,xp:150,balance:10000,status:'offline',createdAt:new Date().toISOString()},{id:'usr_cinta',username:'usercintasejati',password:'usercintasejati1',fullName:'Cinta Sejati',role:'cintasejati',level:30,xp:5000,balance:250000,status:'offline',createdAt:new Date().toISOString()}],memories:[],stories:[],gachaItems:[]};localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        function saveDB(){localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        function findUser(u){return DB.users.find(x=>x.username.toLowerCase()===u.toLowerCase());}
+        
+        document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const u=document.getElementById('loginUsername').value.trim(),p=document.getElementById('loginPassword').value,rm=document.getElementById('rememberMe').checked;const user=findUser(u);if(!user||user.password!==p)return showNotification('Username atau password salah!','error');const storage=rm?localStorage:sessionStorage;storage.setItem('kenangan_user',JSON.stringify(user));showNotification(`Selamat datang ${user.fullName}!`,'success');setTimeout(()=>location.href='dashboard.html',500);});
+        
+        function showRegisterModal(){alert('Fitur register di halaman terpisah.');}
+        function showForgotModal(){alert('Hubungi owner untuk reset password.');}
+    </script>
+</body>
+</html>

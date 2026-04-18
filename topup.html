@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Top Up - Kenangan Kita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#fff;min-height:100vh;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        .app-header{position:fixed;top:0;left:0;right:0;height:55px;background:rgba(20,20,35,0.98);backdrop-filter:blur(20px);border-bottom:1px solid #FFD700;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;}
+        .app-header h1{font-size:18px;color:#FFD700;display:flex;align-items:center;gap:8px;}
+        .back-btn{background:none;border:none;color:#b78aff;font-size:20px;cursor:pointer;}
+        .main-content{margin-top:55px;padding:20px 16px;}
+        .balance-card{background:linear-gradient(135deg,#1e1e2e,#2d1a4e);border-radius:24px;padding:24px;text-align:center;margin-bottom:24px;border:1px solid #FFD70040;}
+        .balance-label{color:#b78aff;font-size:14px;margin-bottom:8px;}
+        .balance-amount{font-size:42px;font-weight:800;color:#FFD700;text-shadow:0 0 20px #FFD70060;}
+        .nominal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;}
+        .nominal-btn{background:#1e1e2e;border:2px solid #FFD70040;border-radius:20px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;}
+        .nominal-btn:hover{border-color:#FFD700;background:#2d1a4e;transform:scale(1.02);}
+        .nominal-btn.active{border-color:#FFD700;background:#FFD70020;}
+        .nominal-amount{font-size:22px;font-weight:700;color:#FFD700;}
+        .nominal-bonus{font-size:12px;color:#22c55e;margin-top:4px;}
+        .custom-input{width:100%;padding:16px;background:#1a1a2e;border:2px solid #FFD70040;border-radius:20px;color:white;font-size:16px;margin-bottom:20px;}
+        .custom-input:focus{outline:none;border-color:#FFD700;}
+        .payment-methods{display:flex;gap:12px;margin:20px 0;}
+        .payment-btn{flex:1;padding:14px;background:#1e1e2e;border:2px solid #FFD70040;border-radius:16px;text-align:center;cursor:pointer;}
+        .payment-btn.active{border-color:#FFD700;background:#FFD70020;}
+        .payment-btn i{font-size:24px;color:#FFD700;margin-bottom:6px;}
+        .btn{width:100%;padding:18px;border:none;border-radius:40px;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(135deg,#FFD700,#FFA500);color:#0f0f1a;}
+        .notification{position:fixed;top:65px;left:16px;right:16px;padding:14px;background:#FFD700;color:#0f0f1a;border-radius:50px;text-align:center;transform:translateY(-150%);transition:0.35s;z-index:9999;}
+        .notification.show{transform:translateY(0);}
+        @media (min-width:768px){.main-content,.app-header{max-width:450px;margin-left:auto;margin-right:auto;}.app-header{left:50%;transform:translateX(-50%);}}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <header class="app-header">
+        <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+        <h1><i class="fas fa-coins"></i> Top Up</h1>
+        <div style="width:24px;"></div>
+    </header>
+    
+    <main class="main-content">
+        <div class="balance-card">
+            <div class="balance-label">Saldo Saat Ini</div>
+            <div class="balance-amount" id="currentBalance">Rp 0</div>
+        </div>
+        
+        <div class="nominal-grid">
+            <div class="nominal-btn" onclick="selectNominal(10000,0)"><div class="nominal-amount">Rp 10K</div><div class="nominal-bonus">+0 Bonus</div></div>
+            <div class="nominal-btn" onclick="selectNominal(20000,2000)"><div class="nominal-amount">Rp 20K</div><div class="nominal-bonus">+2K Bonus</div></div>
+            <div class="nominal-btn" onclick="selectNominal(50000,5000)"><div class="nominal-amount">Rp 50K</div><div class="nominal-bonus">+5K Bonus</div></div>
+            <div class="nominal-btn" onclick="selectNominal(100000,15000)"><div class="nominal-amount">Rp 100K</div><div class="nominal-bonus">+15K Bonus</div></div>
+        </div>
+        
+        <input type="number" id="customAmount" class="custom-input" placeholder="Masukkan nominal lain..." value="">
+        
+        <div class="payment-methods">
+            <div class="payment-btn active" onclick="selectPayment('qris')"><i class="fas fa-qrcode"></i><div>QRIS</div></div>
+            <div class="payment-btn" onclick="selectPayment('dana')"><i class="fas fa-wallet"></i><div>DANA</div></div>
+            <div class="payment-btn" onclick="selectPayment('gopay')"><i class="fas fa-mobile-alt"></i><div>GoPay</div></div>
+        </div>
+        
+        <button class="btn" onclick="processTopUp()"><i class="fas fa-credit-card"></i> Top Up Sekarang</button>
+    </main>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[];function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:150},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+1}));}function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{ctx.fillStyle='#fff';ctx.shadowColor='#FFD700';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});requestAnimationFrame(draw);}resize();draw();window.addEventListener('resize',resize);
+        
+        const user=JSON.parse(localStorage.getItem('kenangan_user'))||JSON.parse(sessionStorage.getItem('kenangan_user'));if(!user)location.href='index.html';
+        const DB=JSON.parse(localStorage.getItem('kenangan_db'))||{users:[]};
+        function saveDB(){localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        function showNotification(m){const n=document.getElementById('notification');n.textContent=m;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),3000);}
+        function formatCurrency(n){return'Rp '+n.toLocaleString('id-ID');}
+        
+        document.getElementById('currentBalance').textContent=formatCurrency(user.balance||0);
+        
+        let selectedAmount=0,selectedBonus=0,selectedPayment='qris';
+        function selectNominal(a,b){selectedAmount=a;selectedBonus=b;document.querySelectorAll('.nominal-btn').forEach(b=>b.classList.remove('active'));event.target.closest('.nominal-btn').classList.add('active');document.getElementById('customAmount').value='';}
+        function selectPayment(p){selectedPayment=p;document.querySelectorAll('.payment-btn').forEach(b=>b.classList.remove('active'));event.target.closest('.payment-btn').classList.add('active');}
+        
+        function processTopUp(){
+            let amount=selectedAmount;const custom=parseInt(document.getElementById('customAmount').value);if(custom&&custom>=1000)amount=custom;
+            if(!amount||amount<1000)return showNotification('Minimal top up Rp 1.000');
+            const bonus=selectedBonus||Math.floor(amount*0.1);
+            const total=amount+bonus;
+            const u=DB.users.find(x=>x.id===user.id);if(u){u.balance=(u.balance||0)+total;user.balance=u.balance;saveDB();localStorage.setItem('kenangan_user',JSON.stringify(user));}
+            document.getElementById('currentBalance').textContent=formatCurrency(user.balance);
+            showNotification(`✅ Top Up Berhasil! +${formatCurrency(total)}`);
+            selectedAmount=0;document.querySelectorAll('.nominal-btn').forEach(b=>b.classList.remove('active'));document.getElementById('customAmount').value='';
+        }
+    </script>
+</body>
+</html>

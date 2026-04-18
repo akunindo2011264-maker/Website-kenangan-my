@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Status - Kenangan Kita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#fff;min-height:100vh;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        .app-header{position:fixed;top:0;left:0;right:0;height:55px;background:rgba(20,20,35,0.98);border-bottom:1px solid #ff6bcb40;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;}
+        .app-header h1{font-size:18px;background:linear-gradient(135deg,#ffb6d9,#ff8ac4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .menu-container{position:relative;}
+        .menu-btn{background:none;border:none;color:#ffb6d9;font-size:22px;cursor:pointer;}
+        .menu-dropdown{position:absolute;top:50px;right:0;background:#1e1e2e;border:2px solid #ff6bcb;border-radius:20px;padding:12px 8px;min-width:180px;z-index:200;display:none;}
+        .menu-dropdown.active{display:block;}
+        .menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#d4b8ff;text-decoration:none;border-radius:14px;font-size:14px;}
+        .menu-item i{width:20px;color:#ff6bcb;}
+        .main-content{margin-top:55px;padding:16px;}
+        .stories-list{display:flex;gap:16px;overflow-x:auto;padding:10px 0;}
+        .story-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+        .story-ring{width:65px;height:65px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#ff6bcb,#b78aff,#7c9eff);}
+        .story-ring img{width:100%;height:100%;border-radius:50%;border:2px solid #1e1e2e;object-fit:cover;}
+        .add-btn{position:fixed;bottom:20px;right:20px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ff6bcb,#b78aff);border:none;color:white;font-size:24px;cursor:pointer;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000000e0;z-index:1000;align-items:center;justify-content:center;padding:16px;}
+        .modal.active{display:flex;}
+        .modal-card{background:#1e1e2e;border:2px solid #ff6bcb;border-radius:32px;padding:24px;width:100%;max-width:400px;}
+        .viewer{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:2000;display:none;}
+        .viewer.active{display:flex;align-items:center;justify-content:center;}
+        .viewer img,.viewer video{max-width:100%;max-height:100vh;}
+        .viewer-close{position:absolute;top:20px;right:20px;color:white;font-size:30px;cursor:pointer;}
+        .notification{position:fixed;top:65px;left:16px;right:16px;padding:14px;background:linear-gradient(135deg,#ff6bcb,#b78aff);border-radius:50px;color:white;text-align:center;transform:translateY(-150%);transition:0.35s;z-index:9999;}
+        .notification.show{transform:translateY(0);}
+        @media (min-width:768px){.main-content,.app-header{max-width:500px;margin-left:auto;margin-right:auto;}.app-header{left:50%;transform:translateX(-50%);}.add-btn{right:calc(50% - 250px + 20px);}}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <header class="app-header">
+        <h1><i class="fas fa-circle"></i> Status</h1>
+        <div class="menu-container">
+            <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+            <div class="menu-dropdown" id="menuDropdown">
+                <a href="dashboard.html" class="menu-item"><i class="fas fa-home"></i> Beranda</a>
+                <a href="chat.html" class="menu-item"><i class="fas fa-comments"></i> Chat</a>
+                <a href="memories.html" class="menu-item"><i class="fas fa-memory"></i> Kenangan</a>
+                <a href="stories.html" class="menu-item"><i class="fas fa-circle"></i> Status</a>
+                <a href="games.html" class="menu-item"><i class="fas fa-gamepad"></i> Games</a>
+                <a href="music.html" class="menu-item"><i class="fas fa-music"></i> Musik</a>
+                <a href="code-editor.html" class="menu-item"><i class="fas fa-code"></i> Code</a>
+                <a href="ai-chat.html" class="menu-item"><i class="fas fa-robot"></i> AI Chat</a>
+                <a href="topup.html" class="menu-item"><i class="fas fa-coins"></i> Top Up</a>
+                <a href="profile.html" class="menu-item"><i class="fas fa-user"></i> Profil</a>
+                <div style="height:1px;background:#ff6bcb40;margin:8px 0;"></div>
+                <a href="owner-panel.html" class="menu-item owner" id="ownerMenu" style="display:none;"><i class="fas fa-crown"></i> Owner Panel</a>
+                <a href="#" class="menu-item" onclick="logout()" style="color:#ef4444;"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="stories-list" id="storiesList"></div>
+        <h3 style="color:#ffb6d9;margin:20px 0 10px;">Status Saya</h3>
+        <div id="myStories"></div>
+    </main>
+    
+    <button class="add-btn" onclick="openUploadModal()"><i class="fas fa-plus"></i></button>
+    
+    <div class="modal" id="uploadModal"><div class="modal-card"><div class="modal-header" style="display:flex;justify-content:space-between;margin-bottom:20px;"><h3>Buat Status</h3><button onclick="closeModal()" style="background:none;border:none;color:#b78aff;font-size:24px;">&times;</button></div><input type="file" id="storyFile" class="input-field" accept="image/*,video/*" style="margin-bottom:15px;"><button class="btn btn-primary w-full" onclick="uploadStory()">Upload</button></div></div>
+    
+    <div class="viewer" id="viewer"><span class="viewer-close" onclick="closeViewer()">&times;</span><div id="viewerContent"></div></div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[];function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:150},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+1}));}function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{ctx.fillStyle='#fff';ctx.shadowColor='#ff6bcb';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});requestAnimationFrame(draw);}resize();draw();window.addEventListener('resize',resize);
+        
+        const DB=JSON.parse(localStorage.getItem('kenangan_db'))||{users:[],stories:[]};
+        const user=JSON.parse(localStorage.getItem('kenangan_user'));if(!user)location.href='index.html';
+        if(user.role==='owner')document.getElementById('ownerMenu').style.display='flex';
+        function saveDB(){localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        function showNotification(m){const n=document.getElementById('notification');n.textContent=m;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),3000);}
+        function toggleMenu(){document.getElementById('menuDropdown').classList.toggle('active');}document.addEventListener('click',(e)=>{if(!e.target.closest('.menu-container'))document.getElementById('menuDropdown').classList.remove('active');});
+        function logout(){localStorage.removeItem('kenangan_user');location.href='index.html';}
+        function closeModal(){document.getElementById('uploadModal').classList.remove('active');}
+        function closeViewer(){document.getElementById('viewer').classList.remove('active');}
+        function openUploadModal(){document.getElementById('uploadModal').classList.add('active');}
+        
+        function loadStories(){const stories=DB.stories?.filter(s=>new Date(s.expires)>new Date())||[];const users=DB.users;const c=document.getElementById('storiesList');const userStories={};stories.forEach(s=>{if(!userStories[s.userId])userStories[s.userId]=[];userStories[s.userId].push(s);});c.innerHTML=Object.entries(userStories).map(([uid,sts])=>{const u=users.find(x=>x.id===uid);if(!u)return'';return`<div class="story-item" onclick="viewStory('${uid}')"><div class="story-ring"><img src="${u.avatar||'https://via.placeholder.com/65'}"></div><span>${u.fullName.split(' ')[0]}</span></div>`;}).join('');const my=stories.filter(s=>s.userId===user.id);document.getElementById('myStories').innerHTML=my.map(s=>`<div style="padding:10px;background:#1e1e2e;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;"><span onclick="viewMyStory('${s.id}')"><i class="fas fa-${s.type==='image'?'image':'video'}"></i> Status</span><button onclick="deleteStory('${s.id}')" style="background:none;border:none;color:#ef4444;"><i class="fas fa-trash"></i></button></div>`).join('');}
+        function viewStory(uid){const sts=DB.stories.filter(s=>s.userId===uid&&new Date(s.expires)>new Date());if(sts.length)viewMedia(sts[0]);}
+        function viewMyStory(sid){const s=DB.stories.find(x=>x.id===sid);if(s)viewMedia(s);}
+        function viewMedia(s){const v=document.getElementById('viewer');v.classList.add('active');document.getElementById('viewerContent').innerHTML=s.type==='image'?`<img src="${s.mediaUrl}">`:`<video src="${s.mediaUrl}" autoplay controls></video>`;}
+        function deleteStory(sid){DB.stories=DB.stories.filter(s=>s.id!==sid);saveDB();loadStories();showNotification('Status dihapus');}
+        function uploadStory(){const f=document.getElementById('storyFile').files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const type=f.type.startsWith('image/')?'image':'video';DB.stories.push({id:'story_'+Date.now(),userId:user.id,mediaUrl:e.target.result,type,expires:new Date(Date.now()+86400000).toISOString()});saveDB();closeModal();loadStories();showNotification('Status dibuat!');};r.readAsDataURL(f);}
+        
+        loadStories();
+    </script>
+</body>
+</html>

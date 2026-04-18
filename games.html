@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Game Center - Kenangan Kita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0f0f1a;color:#fff;min-height:100vh;}
+        #starfield{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;}
+        #sparkles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;}
+        .sparkle{position:absolute;color:#fff;text-shadow:0 0 15px #ff6bcb;animation:twinkle 3s infinite;}
+        @keyframes twinkle{0%,100%{opacity:0.3;transform:scale(0.6);}50%{opacity:1;transform:scale(1.2);}}
+        .app-header{position:fixed;top:0;left:0;right:0;height:55px;background:rgba(20,20,35,0.98);backdrop-filter:blur(20px);border-bottom:1px solid #ff6bcb40;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:100;}
+        .app-header h1{font-size:18px;background:linear-gradient(135deg,#ffb6d9,#ff8ac4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:8px;}
+        .menu-container{position:relative;}
+        .menu-btn{background:none;border:none;color:#ffb6d9;font-size:22px;cursor:pointer;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
+        .menu-dropdown{position:absolute;top:50px;right:0;background:#1e1e2e;border:2px solid #ff6bcb;border-radius:20px;padding:12px 8px;min-width:180px;z-index:200;display:none;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+        .menu-dropdown.active{display:block;}
+        .menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#d4b8ff;text-decoration:none;border-radius:14px;font-size:14px;}
+        .menu-item i{width:20px;color:#ff6bcb;}
+        .main-content{margin-top:55px;padding:16px;min-height:calc(100vh - 55px);}
+        .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+        .game-card{background:linear-gradient(135deg,#1e1e2e,#2d1a4e);border:2px solid #ff6bcb40;border-radius:24px;padding:24px 16px;text-align:center;cursor:pointer;transition:all 0.3s;}
+        .game-card:hover{transform:translateY(-5px);border-color:#ff6bcb;box-shadow:0 15px 30px #ff6bcb30;}
+        .game-icon{font-size:48px;margin-bottom:12px;}
+        .game-card h3{color:#ffb6d9;margin-bottom:6px;font-size:18px;}
+        .game-card p{color:#b78aff;font-size:12px;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000000e0;z-index:1000;align-items:center;justify-content:center;padding:16px;}
+        .modal.active{display:flex;}
+        .modal-card{background:#1e1e2e;border:2px solid #ff6bcb;border-radius:32px;padding:24px;width:100%;max-width:450px;max-height:85vh;overflow-y:auto;}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+        .modal-header h3{color:#ffb6d9;font-size:18px;}
+        .modal-close{background:none;border:none;color:#b78aff;font-size:26px;cursor:pointer;}
+        .gacha-banner{background:linear-gradient(135deg,#ff6bcb20,#b78aff20);border-radius:20px;padding:20px;text-align:center;margin-bottom:20px;}
+        .gacha-banner i{font-size:40px;color:#ff6bcb;margin-bottom:10px;}
+        .gacha-actions{display:flex;gap:10px;margin-bottom:20px;}
+        .btn{padding:14px 20px;border-radius:40px;font-weight:600;font-size:14px;cursor:pointer;border:none;flex:1;}
+        .btn-primary{background:linear-gradient(135deg,#ff6bcb,#b78aff);color:white;}
+        .btn-outline{background:transparent;border:2px solid #ff6bcb;color:#ffb6d9;}
+        .collection-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:250px;overflow-y:auto;}
+        .collection-item{background:#2d1a4e;border:2px solid;border-radius:16px;padding:12px;text-align:center;position:relative;}
+        .collection-item.mythical{border-color:#ff6bcb;}
+        .collection-item.legendary{border-color:#FFD700;}
+        .collection-item.epic{border-color:#b78aff;}
+        .collection-item.rare{border-color:#7c9eff;}
+        .collection-item.common{border-color:#8b8b9e;}
+        .item-emoji{font-size:32px;display:block;margin-bottom:5px;}
+        .item-quantity{position:absolute;top:5px;right:8px;background:#00000080;color:white;padding:2px 6px;border-radius:20px;font-size:10px;}
+        .chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0;}
+        .chip{aspect-ratio:1;background:#2d1a4e;border:2px solid #ff6bcb40;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;}
+        .ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0;}
+        .ttt-cell{aspect-ratio:1;background:#2d1a4e;border:2px solid #ff6bcb40;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;cursor:pointer;}
+        .notification{position:fixed;top:65px;left:16px;right:16px;padding:14px;background:linear-gradient(135deg,#ff6bcb,#b78aff);border-radius:50px;color:white;text-align:center;transform:translateY(-150%);transition:0.35s;z-index:9999;}
+        .notification.show{transform:translateY(0);}
+        .notification.success{background:linear-gradient(135deg,#22c55e,#16a34a);}
+        @media (min-width:768px){.main-content,.app-header{max-width:500px;margin-left:auto;margin-right:auto;}.app-header{left:50%;transform:translateX(-50%);}}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <div id="sparkles"></div>
+    
+    <header class="app-header">
+        <h1><i class="fas fa-gamepad"></i> Game Center</h1>
+        <div class="menu-container">
+            <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+            <div class="menu-dropdown" id="menuDropdown">
+                <a href="dashboard.html" class="menu-item"><i class="fas fa-home"></i> Beranda</a>
+                <a href="chat.html" class="menu-item"><i class="fas fa-comments"></i> Chat</a>
+                <a href="memories.html" class="menu-item"><i class="fas fa-memory"></i> Kenangan</a>
+                <a href="stories.html" class="menu-item"><i class="fas fa-circle"></i> Status</a>
+                <a href="games.html" class="menu-item"><i class="fas fa-gamepad"></i> Games</a>
+                <a href="music.html" class="menu-item"><i class="fas fa-music"></i> Musik</a>
+                <a href="code-editor.html" class="menu-item"><i class="fas fa-code"></i> Code</a>
+                <a href="ai-chat.html" class="menu-item"><i class="fas fa-robot"></i> AI Chat</a>
+                <a href="topup.html" class="menu-item"><i class="fas fa-coins"></i> Top Up</a>
+                <a href="profile.html" class="menu-item"><i class="fas fa-user"></i> Profil</a>
+                <div style="height:1px;background:#ff6bcb40;margin:8px 0;"></div>
+                <a href="owner-panel.html" class="menu-item owner" id="ownerMenu" style="display:none;"><i class="fas fa-crown"></i> Owner Panel</a>
+                <a href="#" class="menu-item" onclick="logout()" style="color:#ef4444;"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="game-grid">
+            <div class="game-card" onclick="openTicTacToe()"><div class="game-icon">❌⭕</div><h3>TicTacToe</h3><p>Lawan Bot</p></div>
+            <div class="game-card" onclick="openChipBom()"><div class="game-icon">💣🍟</div><h3>Chip Bom</h3><p>9 keripik, 3 bom</p></div>
+            <div class="game-card" onclick="openGacha()" style="grid-column:span 2;"><div class="game-icon">🎰🎁</div><h3>Gacha Kenangan</h3><p>Koleksi item langka!</p></div>
+        </div>
+    </main>
+    
+    <!-- TICTACTOE MODAL -->
+    <div class="modal" id="tttModal"><div class="modal-card"><div class="modal-header"><h3><i class="fas fa-chess-board"></i> TicTacToe</h3><button class="modal-close" onclick="closeModal('tttModal')">&times;</button></div><div id="tttStatus" style="margin-bottom:15px;">Giliran: Kamu (X)</div><div class="ttt-grid" id="tttGrid"></div><button class="btn btn-primary w-full mt-2" onclick="tttReset()">Reset</button></div></div>
+    
+    <!-- CHIP BOM MODAL -->
+    <div class="modal" id="cbModal"><div class="modal-card"><div class="modal-header"><h3><i class="fas fa-bomb"></i> Chip Bom</h3><button class="modal-close" onclick="closeModal('cbModal')">&times;</button></div><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span>❤️ <span id="p1Health">3</span></span><span>VS</span><span>❤️ <span id="p2Health">3</span></span></div><div id="cbStatus" style="margin-bottom:15px;">Giliran Kamu - Taruh Bom</div><div class="chip-grid" id="cbGrid"></div><div style="display:flex;gap:10px;"><button class="btn btn-outline" onclick="placeBomb()">💣 Taruh</button><button class="btn btn-primary" onclick="eatChip()">🍟 Makan</button></div></div></div>
+    
+    <!-- GACHA MODAL -->
+    <div class="modal" id="gachaModal"><div class="modal-card"><div class="modal-header"><h3><i class="fas fa-gift"></i> Gacha Kenangan</h3><button class="modal-close" onclick="closeModal('gachaModal')">&times;</button></div><div class="gacha-banner"><i class="fas fa-gift"></i><h3>1x = Rp 1.000 | 10x = Rp 9.000</h3></div><div class="gacha-actions"><button class="btn btn-primary" onclick="gachaPull(1)">🎁 1x</button><button class="btn btn-primary" onclick="gachaPull(10)">🎁 10x</button></div><div id="gachaResult" style="min-height:60px;margin-bottom:15px;"></div><h4 style="color:#ffb6d9;margin-bottom:10px;"><i class="fas fa-box"></i> Koleksi</h4><div class="collection-grid" id="collectionGrid"></div></div></div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        const canvas=document.getElementById('starfield'),ctx=canvas.getContext('2d');let w,h,stars=[],shooting=[];
+        function resize(){w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;stars=Array.from({length:200},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2.5+1,b:Math.random()*0.5+0.4,sp:Math.random()*0.02+0.01,ph:Math.random()*Math.PI*2}));}
+        function draw(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{const t=Math.sin(Date.now()*s.sp+s.ph)*0.3+0.7;ctx.fillStyle=`rgba(255,255,255,${s.b*t})`;ctx.shadowColor='#ff6bcb';ctx.shadowBlur=t*12;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();});if(Math.random()<0.02){shooting.push({x:Math.random()*w,y:Math.random()*h*0.3,l:80+Math.random()*120,sp:9+Math.random()*12,a:35+Math.random()*20,o:1});}ctx.shadowBlur=20;ctx.shadowColor='#fff';shooting=shooting.filter(s=>{s.x+=Math.cos(s.a*Math.PI/180)*s.sp;s.y+=Math.sin(s.a*Math.PI/180)*s.sp;s.o-=0.006;if(s.o<=0||s.x>w+100||s.y>h+100)return false;const g=ctx.createLinearGradient(s.x,s.y,s.x-Math.cos(s.a*Math.PI/180)*s.l,s.y-Math.sin(s.a*Math.PI/180)*s.l);g.addColorStop(0,`rgba(255,255,255,${s.o})`);g.addColorStop(1,'rgba(255,107,203,0)');ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-Math.cos(s.a*Math.PI/180)*s.l,s.y-Math.sin(s.a*Math.PI/180)*s.l);ctx.lineWidth=2.5;ctx.strokeStyle=g;ctx.stroke();return true;});ctx.shadowBlur=0;requestAnimationFrame(draw);}
+        resize();draw();window.addEventListener('resize',resize);
+        
+        const sparkles=document.getElementById('sparkles'),sym=['✦','✧','⋆','✨','⭐'];
+        for(let i=0;i<40;i++){const s=document.createElement('div');s.className='sparkle';s.innerHTML=sym[Math.floor(Math.random()*sym.length)];s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';sparkles.appendChild(s);}
+        
+        const DB=JSON.parse(localStorage.getItem('kenangan_db'))||{users:[],gachaItems:[],collections:{}};
+        const user=JSON.parse(localStorage.getItem('kenangan_user'));if(!user)location.href='index.html';
+        if(user.role==='owner')document.getElementById('ownerMenu').style.display='flex';
+        function saveDB(){localStorage.setItem('kenangan_db',JSON.stringify(DB));}
+        function showNotification(m,t){const n=document.getElementById('notification');n.textContent=m;n.className='notification '+(t||'info');n.classList.add('show');setTimeout(()=>n.classList.remove('show'),3000);}
+        function toggleMenu(){document.getElementById('menuDropdown').classList.toggle('active');}document.addEventListener('click',(e)=>{if(!e.target.closest('.menu-container'))document.getElementById('menuDropdown').classList.remove('active');});
+        function logout(){localStorage.removeItem('kenangan_user');location.href='index.html';}
+        function closeModal(id){document.getElementById(id).classList.remove('active');}
+        
+        // TicTacToe
+        let tttBoard=Array(9).fill(''),tttTurn='X',tttOver=false;
+        function openTicTacToe(){document.getElementById('tttModal').classList.add('active');tttReset();}
+        function tttReset(){tttBoard=Array(9).fill('');tttTurn='X';tttOver=false;renderTTT();document.getElementById('tttStatus').textContent='Giliran: Kamu (X)';}
+        function renderTTT(){const g=document.getElementById('tttGrid');g.innerHTML=tttBoard.map((c,i)=>`<div class="ttt-cell ${c}" onclick="tttMove(${i})">${c}</div>`).join('');}
+        function tttMove(i){if(tttOver||tttBoard[i]!=='')return;tttBoard[i]=tttTurn;renderTTT();const w=checkWinner();if(w){tttOver=true;document.getElementById('tttStatus').textContent=w==='X'?'Kamu Menang!':'Bot Menang!';showNotification(w==='X'?'Selamat kamu menang!':'Yah kalah!',w==='X'?'success':'error');return;}if(!tttBoard.includes('')){tttOver=true;document.getElementById('tttStatus').textContent='Seri!';return;}tttTurn='O';document.getElementById('tttStatus').textContent='Giliran: Bot (O)';setTimeout(()=>{if(!tttOver){const e=tttBoard.reduce((a,c,i)=>c===''?[...a,i]:a,[]);tttBoard[e[Math.floor(Math.random()*e.length)]]='O';renderTTT();const w2=checkWinner();if(w2){tttOver=true;document.getElementById('tttStatus').textContent='Bot Menang!';showNotification('Yah kalah!','error');}else if(!tttBoard.includes('')){tttOver=true;document.getElementById('tttStatus').textContent='Seri!';}else{tttTurn='X';document.getElementById('tttStatus').textContent='Giliran: Kamu (X)';}}},500);}
+        function checkWinner(){const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(let p of w)if(tttBoard[p[0]]&&tttBoard[p[0]]===tttBoard[p[1]]&&tttBoard[p[0]]===tttBoard[p[2]])return tttBoard[p[0]];return null;}
+        
+        // Chip Bom
+        let cb={p1:{chips:Array(9).fill(null),bombs:3,health:3},p2:{chips:Array(9).fill(null),bombs:3,health:3},turn:1,phase:'place',selected:null};
+        function openChipBom(){document.getElementById('cbModal').classList.add('active');cbReset();}
+        function cbReset(){cb={p1:{chips:Array(9).fill(null),bombs:3,health:3},p2:{chips:Array(9).fill(null),bombs:3,health:3},turn:1,phase:'place',selected:null};renderCB();updateCBUI();}
+        function renderCB(){const chips=cb.turn===1?cb.p1.chips:cb.p2.chips;document.getElementById('cbGrid').innerHTML=chips.map((c,i)=>`<div class="chip" onclick="selectChip(${i})">${c==='bomb'?'💣':c==='revealed'?'✅':'🍟'}</div>`).join('');}
+        function updateCBUI(){document.getElementById('p1Health').textContent=cb.p1.health;document.getElementById('p2Health').textContent=cb.p2.health;}
+        function selectChip(i){const chips=cb.turn===1?cb.p1.chips:cb.p2.chips;if(cb.phase==='place'){if(cb.selected===null){cb.selected=i;showNotification('Pilih posisi untuk taruh bom');return;}if(chips[i]!==null){showNotification('Sudah ada bom!');return;}chips[i]='hidden';(cb.turn===1?cb.p1:cb.p2).bombs--;cb.selected=null;renderCB();if((cb.turn===1?cb.p1:cb.p2).bombs===0){cb.phase='eat';document.getElementById('cbStatus').textContent='Pilih keripik untuk dimakan';}}else if(cb.phase==='eat'){if(chips[i]==='revealed'||chips[i]==='bomb'){showNotification('Sudah dimakan!');return;}const bomb=chips[i]==='hidden';chips[i]=bomb?'bomb':'revealed';if(bomb){(cb.turn===1?cb.p1:cb.p2).health--;showNotification('💥 Kena bom!','error');}else{showNotification('✅ Aman!','success');}renderCB();updateCBUI();if((cb.turn===1?cb.p1:cb.p2).health<=0){showNotification(cb.turn===1?'Kamu kalah!':'Kamu menang!',cb.turn===1?'error':'success');cbReset();return;}cb.turn=cb.turn===1?2:1;cb.phase='place';renderCB();document.getElementById('cbStatus').textContent=`Giliran ${cb.turn===1?'Kamu':'Bot'} - Taruh Bom`;if(cb.turn===2){setTimeout(()=>{const chips2=cb.p2.chips;if(cb.p2.bombs>0){const e=chips2.reduce((a,c,i)=>c===null?[...a,i]:a,[]);if(e.length){chips2[e[Math.floor(Math.random()*e.length)]]='hidden';cb.p2.bombs--;}}cb.turn=1;renderCB();document.getElementById('cbStatus').textContent='Giliran Kamu - Pilih Keripik';},600);}}}
+        function placeBomb(){if(cb.phase!=='place')return showNotification('Sekarang fase makan!');cb.selected=null;showNotification('Pilih keripik untuk taruh bom');}
+        function eatChip(){if(cb.phase!=='eat')return showNotification('Taruh bom dulu!');showNotification('Pilih keripik untuk dimakan');}
+        
+        // Gacha
+        function openGacha(){document.getElementById('gachaModal').classList.add('active');renderCollection();}
+        async function gachaPull(times){const cost=times===1?1000:9000;if(user.balance<cost)return showNotification('Saldo tidak cukup!','error');user.balance-=cost;const u=DB.users.find(x=>x.id===user.id);if(u)u.balance=user.balance;saveDB();let results=[],totalXP=0;for(let i=0;i<times;i++){let r=Math.random()*100,cum=0,selected=DB.gachaItems[0];for(let item of DB.gachaItems){cum+=item.chance;if(r<=cum){selected=item;break;}}results.push(selected);totalXP+=selected.xp;if(!DB.collections)DB.collections={};if(!DB.collections[user.id])DB.collections[user.id]={};DB.collections[user.id][selected.id]=(DB.collections[user.id][selected.id]||0)+1;}saveDB();const highest=results.reduce((a,b)=>{const o={common:1,rare:2,epic:3,legendary:4,mythical:5};return o[a.rarity]>o[b.rarity]?a:b;});document.getElementById('gachaResult').innerHTML=`<div style="padding:15px;background:${getRarityColor(highest.rarity)}20;border-radius:16px;"><span style="font-size:40px;">${highest.emoji}</span><p style="color:${getRarityColor(highest.rarity)};">${highest.name}</p><p>+${totalXP} EXP</p></div>`;renderCollection();if(highest.rarity==='legendary'||highest.rarity==='mythical')showNotification(`🎉 Dapat ${highest.name}!`,'success');}
+        function getRarityColor(r){return{mythical:'#ff6bcb',legendary:'#FFD700',epic:'#b78aff',rare:'#7c9eff',common:'#8b8b9e'}[r]||'#8b8b9e';}
+        function renderCollection(){const col=DB.collections?.[user.id]||{};const grid=document.getElementById('collectionGrid');const items=DB.gachaItems||[];if(!Object.keys(col).length){grid.innerHTML='<p style="grid-column:span 2;color:#8b8b9e;text-align:center;padding:20px;">Belum ada koleksi</p>';return;}grid.innerHTML=Object.entries(col).map(([id,q])=>{const i=items.find(x=>x.id===id);return i?`<div class="collection-item ${i.rarity}"><span class="item-emoji">${i.emoji}</span><span class="item-quantity">${q}x</span><div style="font-size:11px;margin-top:5px;">${i.name}</div></div>`:'';}).join('');}
+        
+        // Init Gacha Items jika kosong
+        if(!DB.gachaItems||DB.gachaItems.length===0){DB.gachaItems=[{id:'item_001',name:'🌸 Bunga',rarity:'common',emoji:'🌹',xp:5,chance:12},{id:'item_002',name:'💎 Kalung',rarity:'rare',emoji:'💎',xp:15,chance:6},{id:'item_003',name:'👑 Mahkota',rarity:'epic',emoji:'👑',xp:40,chance:4},{id:'item_004',name:'🌟 Bintang',rarity:'legendary',emoji:'🌟',xp:100,chance:2},{id:'item_005',name:'🌈 Pelangi',rarity:'mythical',emoji:'🌈',xp:500,chance:1}];saveDB();}
+    </script>
+</body>
+</html>
